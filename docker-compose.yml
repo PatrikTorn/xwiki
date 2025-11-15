@@ -1,0 +1,31 @@
+version: "3"
+
+services:
+  xwiki-db:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: xwiki
+      POSTGRES_USER: xwiki
+      POSTGRES_PASSWORD: xwiki
+    volumes:
+      - xwiki-data:/var/lib/postgresql/data
+
+  xwiki:
+    image: xwiki:lts-postgres-tomcat
+    ports:
+      - "8081:8080"
+    environment:
+      DB_USER: xwiki
+      DB_PASSWORD: xwiki
+      DB_DATABASE: xwiki
+      DB_HOST: xwiki-db
+      JAVA_OPTS: "-Djava.awt.headless=true -Xms512m -Xmx2g"
+
+    depends_on:
+      - xwiki-db
+    volumes:
+      - xwiki-volume:/usr/local/xwiki
+
+volumes:
+  xwiki-data:
+  xwiki-volume:
